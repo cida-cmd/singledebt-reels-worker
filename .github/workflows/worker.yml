@@ -1,0 +1,36 @@
+name: SingleDebt Reels worker
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: reels-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: pip install -q -r requirements.txt
+
+      - name: Run the worker
+        env:
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_SECRET: ${{ secrets.WP_SECRET }}
+          MAX_MINUTES: ${{ vars.MAX_MINUTES || '25' }}
+          ANALYTICS_HOUR_UTC: ${{ vars.ANALYTICS_HOUR_UTC || '2' }}
+        run: python worker.py
