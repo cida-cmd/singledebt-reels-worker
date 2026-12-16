@@ -26,7 +26,7 @@ import requests
 W, H, FPS = 1080, 1920, 30
 XFADE = 0.3
 HERE = Path(__file__).resolve().parent
-FONTS = HERE / "fonts"
+FONTS = HERE / "fonts" if (HERE / "fonts").is_dir() else HERE
 
 
 class RenderError(Exception):
